@@ -37,9 +37,17 @@
 		ranges;
 
 		/* Inner panel, as the bootloader leaves it (primary-display) */
-		framebuffer@fc800000 {
+		/*
+		 * The display's SMMU stream (the one mdss would own) is given
+		 * to this node, so the splash buffer gets its identity map
+		 * without the display subsystem's device: msm can then drive
+		 * the GPU alone and leave the panel to the bootloader's setup.
+		 */
+		splash_fb: framebuffer@fc800000 {
 			compatible = "simple-framebuffer";
 			reg = <0x0 0xfc800000 0x0 0xe00000>;
+			iommus = <&apps_smmu 0x800 0x2>;
+			memory-region = <&cont_splash_mem>;
 			width = <1224>;
 			height = <2992>;
 			stride = <4896>;
@@ -126,7 +134,7 @@
 	cont_splash_mem: splash@fc800000 {
 		reg = <0x0 0xfc800000 0x0 0x2b00000>;
 		no-map;
-		iommu-addresses = <&mdss 0x0 0xfc800000 0x0 0x2b00000>;
+		iommu-addresses = <&splash_fb 0x0 0xfc800000 0x0 0x2b00000>;
 	};
 };
 
@@ -223,19 +231,17 @@
 	};
 };
 
-/* Not driven yet: only here so the SMMU maps the splash buffer for it */
-&mdss {
-	memory-region = <&cont_splash_mem>;
-
+/*
+ * Adreno 830. The zap shader is Motorola-signed and comes from this phone's
+ * own vendor partition; the display subsystem stays disabled (see splash_fb),
+ * so msm needs separate_gpu_kms=1 to bind the GPU on its own.
+ */
+&gpu {
 	status = "okay";
 };
 
-/*
- * No panel or DSI nodes yet. With the controller enabled, dpu's probe
- * dereferences an empty component match (oops seen on this phone).
- */
-&mdss_mdp {
-	status = "disabled";
+&gpu_zap_shader {
+	firmware-name = "qcom/sm8750/motorola/leap/gen80000_zap.mbn";
 };
 
 &pmih0108_eusb2_repeater {
