@@ -1,0 +1,343 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Motorola razr ultra 2025 / razr 60 ultra (leap, XT2551), first light.
+ *
+ * Minimal on purpose: memory reservations from the stock device tree,
+ * a console on the bootloader's splash buffer, and USB 2.0 device mode.
+ * UFS is on for read-only probing: the initramfs guard keeps every
+ * partition read-only until the descriptor names this phone's LUNs.
+ *
+ * Every regulator below was checked against the stock tree
+ * (V2VL35.42-148-2-5-1, base v2 + pvt1 overlay): same rail, same range.
+ * Do not copy further rails from another SM8750 board: L11B, L14B, L16B,
+ * L1I and the PM8010 rails differ on this phone.
+ */
+
+/dts-v1/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+#include <dt-bindings/regulator/qcom,rpmh-regulator.h>
+#include "sm8750.dtsi"
+#include "pm8550.dtsi"
+#define PMK8550VE_SID 8
+#include "pm8550ve.dtsi"
+#include "pmih0108.dtsi"
+#include "pmk8550.dtsi"
+
+/ {
+	model = "Motorola razr ultra 2025";
+	compatible = "motorola,leap", "qcom,sm8750";
+	chassis-type = "handset";
+
+	chosen {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		/* Inner panel, as the bootloader leaves it (primary-display) */
+		framebuffer@fc800000 {
+			compatible = "simple-framebuffer";
+			reg = <0x0 0xfc800000 0x0 0xe00000>;
+			width = <1224>;
+			height = <2992>;
+			stride = <4896>;
+			format = "a8r8g8b8";
+		};
+	};
+
+	clocks {
+		xo_board: xo-board {
+			compatible = "fixed-clock";
+			clock-frequency = <76800000>;
+			#clock-cells = <0>;
+		};
+
+		sleep_clk: sleep-clk {
+			compatible = "fixed-clock";
+			clock-frequency = <32000>;
+			#clock-cells = <0>;
+		};
+
+		bi_tcxo_div2: bi-tcxo-div2-clk {
+			compatible = "fixed-factor-clock";
+			#clock-cells = <0>;
+
+			clocks = <&rpmhcc RPMH_CXO_CLK>;
+			clock-mult = <1>;
+			clock-div = <2>;
+		};
+
+		bi_tcxo_ao_div2: bi-tcxo-ao-div2-clk {
+			compatible = "fixed-factor-clock";
+			#clock-cells = <0>;
+
+			clocks = <&rpmhcc RPMH_CXO_CLK_A>;
+			clock-mult = <1>;
+			clock-div = <2>;
+		};
+	};
+
+	vph_pwr: vph-pwr-regulator {
+		compatible = "regulator-fixed";
+
+		regulator-name = "vph_pwr";
+		regulator-min-microvolt = <3700000>;
+		regulator-max-microvolt = <3700000>;
+
+		regulator-always-on;
+		regulator-boot-on;
+	};
+};
+
+/*
+ * Stock regions sm8750.dtsi does not carry, or carries smaller.
+ * gunyah: stock is 0x80000000 + 0x1200000; the dtsi has 0xe00000 and
+ * cpusys_vm at 0x80e00000 + 0x40000, so only the tail is added here.
+ */
+&{/reserved-memory} {
+	gunyah_tail_mem: gunyah-tail@80e40000 {
+		reg = <0x0 0x80e40000 0x0 0x3c0000>;
+		no-map;
+	};
+
+	lost_reg_mem: lost-reg@9b09c000 {
+		reg = <0x0 0x9b09c000 0x0 0x4000>;
+		no-map;
+	};
+
+	lost_reg_mem2: lost-reg@9eb80000 {
+		reg = <0x0 0x9eb80000 0x0 0x80000>;
+		no-map;
+	};
+
+	mmi_annotate_mem: mmi-annotate@adfff000 {
+		reg = <0x0 0xadfff000 0x0 0x1000>;
+		no-map;
+	};
+
+	ramoops_mem: ramoops@ae000000 {
+		reg = <0x0 0xae000000 0x0 0x60000>;
+		no-map;
+	};
+
+	/* Identity-mapped for the display's stream so the splash keeps scanning */
+	cont_splash_mem: splash@fc800000 {
+		reg = <0x0 0xfc800000 0x0 0x2b00000>;
+		no-map;
+		iommu-addresses = <&mdss 0x0 0xfc800000 0x0 0x2b00000>;
+	};
+};
+
+&adspslpi_mem {
+	reg = <0x0 0x9ee00000 0x0 0x4a80000>;
+};
+
+&apps_rsc {
+	regulators-0 {
+		compatible = "qcom,pm8550-rpmh-regulators";
+		qcom,pmic-id = "b";
+
+		/* Touch I/O rail (stock goodix,iovdd-name pm_humu_l4) */
+		vreg_l4b_1p8: ldo4 {
+			regulator-name = "vreg_l4b_1p8";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l5b_3p1: ldo5 {
+			regulator-name = "vreg_l5b_3p1";
+			regulator-min-microvolt = <3100000>;
+			regulator-max-microvolt = <3148000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		/* Touch analog rail (stock goodix,avdd-name pm_humu_l14): 2.96-3.008 V here */
+		vreg_l14b_3p0: ldo14 {
+			regulator-name = "vreg_l14b_3p0";
+			regulator-min-microvolt = <2960000>;
+			regulator-max-microvolt = <3008000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l15b_1p8: ldo15 {
+			regulator-name = "vreg_l15b_1p8";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l17b_2p5: ldo17 {
+			regulator-name = "vreg_l17b_2p5";
+			regulator-min-microvolt = <2504000>;
+			regulator-max-microvolt = <2504000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+	};
+
+	regulators-1 {
+		compatible = "qcom,pm8550ve-rpmh-regulators";
+		qcom,pmic-id = "d";
+
+		vreg_l1d_1p2: ldo1 {
+			regulator-name = "vreg_l1d_1p2";
+			regulator-min-microvolt = <1200000>;
+			regulator-max-microvolt = <1200000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l2d_0p88: ldo2 {
+			regulator-name = "vreg_l2d_0p88";
+			regulator-min-microvolt = <880000>;
+			regulator-max-microvolt = <912000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+	};
+
+	regulators-3 {
+		compatible = "qcom,pm8550ve-rpmh-regulators";
+		qcom,pmic-id = "g";
+
+		vreg_l3g_1p2: ldo3 {
+			regulator-name = "vreg_l3g_1p2";
+			regulator-min-microvolt = <1200000>;
+			regulator-max-microvolt = <1256000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+	};
+};
+
+&apps_rsc {
+	regulators-5 {
+		compatible = "qcom,pm8550vs-rpmh-regulators";
+		qcom,pmic-id = "j";
+
+		vreg_l1j_0p91: ldo1 {
+			regulator-name = "vreg_l1j_0p91";
+			regulator-min-microvolt = <880000>;
+			regulator-max-microvolt = <920000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+	};
+};
+
+/* Not driven yet: only here so the SMMU maps the splash buffer for it */
+&mdss {
+	memory-region = <&cont_splash_mem>;
+
+	status = "okay";
+};
+
+/*
+ * No panel or DSI nodes yet. With the controller enabled, dpu's probe
+ * dereferences an empty component match (oops seen on this phone).
+ */
+&mdss_mdp {
+	status = "disabled";
+};
+
+&pmih0108_eusb2_repeater {
+	vdd18-supply = <&vreg_l15b_1p8>;
+	vdd3-supply = <&vreg_l5b_3p1>;
+
+	status = "okay";
+};
+
+&pon_pwrkey {
+	status = "okay";
+};
+
+&pon_resin {
+	linux,code = <KEY_VOLUMEDOWN>;
+
+	status = "okay";
+};
+
+&gpi_dma1 {
+	status = "okay";
+};
+
+&qupv3_1 {
+	status = "okay";
+};
+
+/*
+ * Inner-screen touch: Goodix GT9916P on SPI4 (stock goodix-berlin@0), reset
+ * on tlmm 161, interrupt on tlmm 162. The chip reports 16 units per pixel
+ * (stock panel-max 19584 x 47872 for 1224 x 2992).
+ */
+&spi4 {
+	status = "okay";
+
+	touchscreen@0 {
+		compatible = "goodix,gt9916";
+		reg = <0>;
+		spi-max-frequency = <15000000>;
+
+		interrupts-extended = <&tlmm 162 IRQ_TYPE_LEVEL_LOW>;
+		reset-gpios = <&tlmm 161 GPIO_ACTIVE_LOW>;
+
+		avdd-supply = <&vreg_l14b_3p0>;
+		vddio-supply = <&vreg_l4b_1p8>;
+
+		touchscreen-size-x = <19584>;
+		touchscreen-size-y = <47872>;
+
+		pinctrl-0 = <&ts_active>;
+		pinctrl-names = "default";
+	};
+};
+
+&tlmm {
+	/* Stock qcom,gpios-reserved: 36-43 and 74 (other SM8750 boards: 36-39) */
+	gpio-reserved-ranges = <36 8>, <74 1>;
+
+	ts_active: ts-active-state {
+		pins = "gpio161", "gpio162";
+		function = "gpio";
+		drive-strength = <8>;
+		bias-pull-up;
+	};
+};
+
+/* Stock: reset on tlmm 215, vcc L17B 1.3 A, vccq L1D 1.2 A, two lanes */
+&ufs_mem_phy {
+	vdda-phy-supply = <&vreg_l1j_0p91>;
+	vdda-pll-supply = <&vreg_l3g_1p2>;
+
+	status = "okay";
+};
+
+&ufs_mem_hc {
+	reset-gpios = <&tlmm 215 GPIO_ACTIVE_LOW>;
+
+	vcc-supply = <&vreg_l17b_2p5>;
+	vcc-max-microamp = <1300000>;
+	vccq-supply = <&vreg_l1d_1p2>;
+	vccq-max-microamp = <1200000>;
+
+	status = "okay";
+};
+
+/* USB 2.0 device mode only: no Type-C role or orientation source yet */
+&usb {
+	dr_mode = "peripheral";
+	maximum-speed = "high-speed";
+	phys = <&usb_hsphy>;
+	phy-names = "usb2-phy";
+
+	/delete-property/ usb-role-switch;
+
+	status = "okay";
+};
+
+&usb_hsphy {
+	vdd-supply = <&vreg_l2d_0p88>;
+	vdda12-supply = <&vreg_l3g_1p2>;
+
+	phys = <&pmih0108_eusb2_repeater>;
+
+	status = "okay";
+};
