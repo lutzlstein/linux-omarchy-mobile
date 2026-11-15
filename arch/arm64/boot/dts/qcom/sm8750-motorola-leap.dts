@@ -87,6 +87,20 @@
 		};
 	};
 
+	/*
+	 * Battery gauge and charger. Charging itself is done by the charger
+	 * protection domain inside the ADSP firmware; without the ADSP
+	 * running the battery only drains. No connector is described yet:
+	 * USB stays in device mode whatever the Type-C partner is.
+	 */
+	pmic-glink {
+		compatible = "qcom,sm8750-pmic-glink",
+			     "qcom,sm8550-pmic-glink",
+			     "qcom,pmic-glink";
+		#address-cells = <1>;
+		#size-cells = <0>;
+	};
+
 	vph_pwr: vph-pwr-regulator {
 		compatible = "regulator-fixed";
 
@@ -274,6 +288,14 @@
  * on tlmm 161, interrupt on tlmm 162. The chip reports 16 units per pixel
  * (stock panel-max 19584 x 47872 for 1224 x 2992).
  */
+/* Motorola-signed, from this phone's own modem partition (image/adsp.*) */
+&remoteproc_adsp {
+	firmware-name = "qcom/sm8750/motorola/leap/adsp.mdt",
+			"qcom/sm8750/motorola/leap/adsp_dtb.mdt";
+
+	status = "okay";
+};
+
 &spi4 {
 	status = "okay";
 
