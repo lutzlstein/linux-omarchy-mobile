@@ -541,6 +541,18 @@
 		bias-pull-down;
 	};
 
+	/*
+	 * The cover panel (stock qcom,platform-sec-reset-gpio) has no driver
+	 * yet and keeps showing the bootloader's last frame, which costs about
+	 * 110 mA. Hold it in reset; drop this with a cover panel driver.
+	 */
+	cover-panel-reset-hog {
+		gpio-hog;
+		gpios = <73 GPIO_ACTIVE_HIGH>;
+		output-low;
+		line-name = "cover-panel-reset";
+	};
+
 	ts_active: ts-active-state {
 		pins = "gpio161", "gpio162";
 		function = "gpio";
