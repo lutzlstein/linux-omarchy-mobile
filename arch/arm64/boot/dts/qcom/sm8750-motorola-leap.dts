@@ -25,6 +25,7 @@
 #include "pm8550ve.dtsi"
 #include "pmih0108.dtsi"
 #include "pmk8550.dtsi"
+#include "sm8750-motorola-leap-thermal.dtsi"
 
 / {
 	model = "Motorola razr ultra 2025";
