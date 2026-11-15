@@ -51,22 +51,27 @@
 			iommus = <&apps_smmu 0x800 0x2>;
 			memory-region = <&cont_splash_mem>;
 			panel = <&inner_panel>;
+
 			width = <1224>;
 			height = <2992>;
 			stride = <4896>;
 			format = "a8r8g8b8";
-		};
-	};
 
-	/*
-	 * Only the size, for the simple-framebuffer: without it simpledrm
-	 * assumes 96 dpi (323 x 791 mm) and the on-screen keyboard, which
-	 * sizes itself in millimetres, comes out tiny. Stock:
-	 * qcom,mdss-pan-physical-{width,height}-dimension = 67, 164.
-	 */
-	inner_panel: panel {
-		width-mm = <67>;
-		height-mm = <164>;
+			/*
+			 * Only the size: without it simpledrm assumes 96 dpi
+			 * (323 x 791 mm) and the on-screen keyboard, which
+			 * sizes itself in millimetres, comes out tiny. Stock:
+			 * qcom,mdss-pan-physical-{width,height}-dimension =
+			 * 67, 164. The node sits inside the framebuffer node
+			 * on purpose: as a node of its own fw_devlink made it
+			 * a supplier that never probes, and the framebuffer
+			 * waited for it forever.
+			 */
+			inner_panel: panel {
+				width-mm = <67>;
+				height-mm = <164>;
+			};
+		};
 	};
 
 	clocks {
