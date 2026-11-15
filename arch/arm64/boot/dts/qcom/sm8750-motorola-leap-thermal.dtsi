@@ -8,7 +8,10 @@
  * within seconds. Each CPU and GPU sensor gets a passive trip here, bound to
  * the cpufreq policy or the GPU devfreq device it measures.
  *
- * 85 C is a bring-up value chosen to leave margin, not a tuned one.
+ * Two trips per sensor, because these cores heat by 20 C in a few seconds
+ * and stepping one cooling state per 100 ms poll overshot to 99 C in a load
+ * test: 70 C starts stepping the frequency down, and 90 C jumps straight to a
+ * deep limit. Bring-up values chosen to leave margin, not tuned ones.
  */
 
 #include <dt-bindings/thermal/thermal.h>
@@ -18,7 +21,13 @@
 
 	trips {
 		leap_cpu_0_0_0_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_0_0_0_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -34,6 +43,16 @@
 					 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_0_0_0_passive_deep>;
+			cooling-device = <&cpu0 12 THERMAL_NO_LIMIT>,
+					 <&cpu1 12 THERMAL_NO_LIMIT>,
+					 <&cpu2 12 THERMAL_NO_LIMIT>,
+					 <&cpu3 12 THERMAL_NO_LIMIT>,
+					 <&cpu4 12 THERMAL_NO_LIMIT>,
+					 <&cpu5 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -42,7 +61,13 @@
 
 	trips {
 		leap_cpu_0_0_1_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_0_0_1_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -58,6 +83,16 @@
 					 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_0_0_1_passive_deep>;
+			cooling-device = <&cpu0 12 THERMAL_NO_LIMIT>,
+					 <&cpu1 12 THERMAL_NO_LIMIT>,
+					 <&cpu2 12 THERMAL_NO_LIMIT>,
+					 <&cpu3 12 THERMAL_NO_LIMIT>,
+					 <&cpu4 12 THERMAL_NO_LIMIT>,
+					 <&cpu5 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -66,7 +101,13 @@
 
 	trips {
 		leap_cpu_0_1_0_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_0_1_0_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -82,6 +123,16 @@
 					 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_0_1_0_passive_deep>;
+			cooling-device = <&cpu0 12 THERMAL_NO_LIMIT>,
+					 <&cpu1 12 THERMAL_NO_LIMIT>,
+					 <&cpu2 12 THERMAL_NO_LIMIT>,
+					 <&cpu3 12 THERMAL_NO_LIMIT>,
+					 <&cpu4 12 THERMAL_NO_LIMIT>,
+					 <&cpu5 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -90,7 +141,13 @@
 
 	trips {
 		leap_cpu_0_1_1_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_0_1_1_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -106,6 +163,16 @@
 					 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_0_1_1_passive_deep>;
+			cooling-device = <&cpu0 12 THERMAL_NO_LIMIT>,
+					 <&cpu1 12 THERMAL_NO_LIMIT>,
+					 <&cpu2 12 THERMAL_NO_LIMIT>,
+					 <&cpu3 12 THERMAL_NO_LIMIT>,
+					 <&cpu4 12 THERMAL_NO_LIMIT>,
+					 <&cpu5 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -114,7 +181,13 @@
 
 	trips {
 		leap_cpu_0_2_0_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_0_2_0_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -130,6 +203,16 @@
 					 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_0_2_0_passive_deep>;
+			cooling-device = <&cpu0 12 THERMAL_NO_LIMIT>,
+					 <&cpu1 12 THERMAL_NO_LIMIT>,
+					 <&cpu2 12 THERMAL_NO_LIMIT>,
+					 <&cpu3 12 THERMAL_NO_LIMIT>,
+					 <&cpu4 12 THERMAL_NO_LIMIT>,
+					 <&cpu5 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -138,7 +221,13 @@
 
 	trips {
 		leap_cpu_0_2_1_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_0_2_1_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -154,6 +243,16 @@
 					 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_0_2_1_passive_deep>;
+			cooling-device = <&cpu0 12 THERMAL_NO_LIMIT>,
+					 <&cpu1 12 THERMAL_NO_LIMIT>,
+					 <&cpu2 12 THERMAL_NO_LIMIT>,
+					 <&cpu3 12 THERMAL_NO_LIMIT>,
+					 <&cpu4 12 THERMAL_NO_LIMIT>,
+					 <&cpu5 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -162,7 +261,13 @@
 
 	trips {
 		leap_cpu_0_3_0_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_0_3_0_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -178,6 +283,16 @@
 					 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_0_3_0_passive_deep>;
+			cooling-device = <&cpu0 12 THERMAL_NO_LIMIT>,
+					 <&cpu1 12 THERMAL_NO_LIMIT>,
+					 <&cpu2 12 THERMAL_NO_LIMIT>,
+					 <&cpu3 12 THERMAL_NO_LIMIT>,
+					 <&cpu4 12 THERMAL_NO_LIMIT>,
+					 <&cpu5 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -186,7 +301,13 @@
 
 	trips {
 		leap_cpu_0_3_1_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_0_3_1_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -202,6 +323,16 @@
 					 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_0_3_1_passive_deep>;
+			cooling-device = <&cpu0 12 THERMAL_NO_LIMIT>,
+					 <&cpu1 12 THERMAL_NO_LIMIT>,
+					 <&cpu2 12 THERMAL_NO_LIMIT>,
+					 <&cpu3 12 THERMAL_NO_LIMIT>,
+					 <&cpu4 12 THERMAL_NO_LIMIT>,
+					 <&cpu5 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -210,7 +341,13 @@
 
 	trips {
 		leap_cpu_0_4_0_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_0_4_0_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -226,6 +363,16 @@
 					 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_0_4_0_passive_deep>;
+			cooling-device = <&cpu0 12 THERMAL_NO_LIMIT>,
+					 <&cpu1 12 THERMAL_NO_LIMIT>,
+					 <&cpu2 12 THERMAL_NO_LIMIT>,
+					 <&cpu3 12 THERMAL_NO_LIMIT>,
+					 <&cpu4 12 THERMAL_NO_LIMIT>,
+					 <&cpu5 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -234,7 +381,13 @@
 
 	trips {
 		leap_cpu_0_4_1_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_0_4_1_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -250,6 +403,16 @@
 					 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_0_4_1_passive_deep>;
+			cooling-device = <&cpu0 12 THERMAL_NO_LIMIT>,
+					 <&cpu1 12 THERMAL_NO_LIMIT>,
+					 <&cpu2 12 THERMAL_NO_LIMIT>,
+					 <&cpu3 12 THERMAL_NO_LIMIT>,
+					 <&cpu4 12 THERMAL_NO_LIMIT>,
+					 <&cpu5 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -258,7 +421,13 @@
 
 	trips {
 		leap_cpu_0_5_0_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_0_5_0_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -274,6 +443,16 @@
 					 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_0_5_0_passive_deep>;
+			cooling-device = <&cpu0 12 THERMAL_NO_LIMIT>,
+					 <&cpu1 12 THERMAL_NO_LIMIT>,
+					 <&cpu2 12 THERMAL_NO_LIMIT>,
+					 <&cpu3 12 THERMAL_NO_LIMIT>,
+					 <&cpu4 12 THERMAL_NO_LIMIT>,
+					 <&cpu5 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -282,7 +461,13 @@
 
 	trips {
 		leap_cpu_0_5_1_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_0_5_1_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -298,6 +483,16 @@
 					 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_0_5_1_passive_deep>;
+			cooling-device = <&cpu0 12 THERMAL_NO_LIMIT>,
+					 <&cpu1 12 THERMAL_NO_LIMIT>,
+					 <&cpu2 12 THERMAL_NO_LIMIT>,
+					 <&cpu3 12 THERMAL_NO_LIMIT>,
+					 <&cpu4 12 THERMAL_NO_LIMIT>,
+					 <&cpu5 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -306,7 +501,13 @@
 
 	trips {
 		leap_cpuss_0_0_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpuss_0_0_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -322,6 +523,16 @@
 					 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpuss_0_0_passive_deep>;
+			cooling-device = <&cpu0 12 THERMAL_NO_LIMIT>,
+					 <&cpu1 12 THERMAL_NO_LIMIT>,
+					 <&cpu2 12 THERMAL_NO_LIMIT>,
+					 <&cpu3 12 THERMAL_NO_LIMIT>,
+					 <&cpu4 12 THERMAL_NO_LIMIT>,
+					 <&cpu5 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -330,7 +541,13 @@
 
 	trips {
 		leap_cpuss_0_1_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpuss_0_1_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -346,6 +563,16 @@
 					 <&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpuss_0_1_passive_deep>;
+			cooling-device = <&cpu0 12 THERMAL_NO_LIMIT>,
+					 <&cpu1 12 THERMAL_NO_LIMIT>,
+					 <&cpu2 12 THERMAL_NO_LIMIT>,
+					 <&cpu3 12 THERMAL_NO_LIMIT>,
+					 <&cpu4 12 THERMAL_NO_LIMIT>,
+					 <&cpu5 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -354,7 +581,13 @@
 
 	trips {
 		leap_cpu_1_0_0_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_1_0_0_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -366,6 +599,12 @@
 			cooling-device = <&cpu6 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu7 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_1_0_0_passive_deep>;
+			cooling-device = <&cpu6 12 THERMAL_NO_LIMIT>,
+					 <&cpu7 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -374,7 +613,13 @@
 
 	trips {
 		leap_cpu_1_0_1_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_1_0_1_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -386,6 +631,12 @@
 			cooling-device = <&cpu6 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu7 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_1_0_1_passive_deep>;
+			cooling-device = <&cpu6 12 THERMAL_NO_LIMIT>,
+					 <&cpu7 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -394,7 +645,13 @@
 
 	trips {
 		leap_cpu_1_1_0_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_1_1_0_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -406,6 +663,12 @@
 			cooling-device = <&cpu6 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu7 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_1_1_0_passive_deep>;
+			cooling-device = <&cpu6 12 THERMAL_NO_LIMIT>,
+					 <&cpu7 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -414,7 +677,13 @@
 
 	trips {
 		leap_cpu_1_1_1_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpu_1_1_1_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -426,6 +695,12 @@
 			cooling-device = <&cpu6 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu7 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpu_1_1_1_passive_deep>;
+			cooling-device = <&cpu6 12 THERMAL_NO_LIMIT>,
+					 <&cpu7 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -434,7 +709,13 @@
 
 	trips {
 		leap_cpuss_1_0_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpuss_1_0_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -446,6 +727,12 @@
 			cooling-device = <&cpu6 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu7 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpuss_1_0_passive_deep>;
+			cooling-device = <&cpu6 12 THERMAL_NO_LIMIT>,
+					 <&cpu7 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -454,7 +741,13 @@
 
 	trips {
 		leap_cpuss_1_1_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_cpuss_1_1_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -466,6 +759,12 @@
 			cooling-device = <&cpu6 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>,
 					 <&cpu7 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_cpuss_1_1_passive_deep>;
+			cooling-device = <&cpu6 12 THERMAL_NO_LIMIT>,
+					 <&cpu7 12 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -474,7 +773,13 @@
 
 	trips {
 		leap_gpuss0_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_gpuss0_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -485,6 +790,11 @@
 			trip = <&leap_gpuss0_passive>;
 			cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_gpuss0_passive_deep>;
+			cooling-device = <&gpu 10 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -493,7 +803,13 @@
 
 	trips {
 		leap_gpuss1_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_gpuss1_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -504,6 +820,11 @@
 			trip = <&leap_gpuss1_passive>;
 			cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_gpuss1_passive_deep>;
+			cooling-device = <&gpu 10 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -512,7 +833,13 @@
 
 	trips {
 		leap_gpuss2_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_gpuss2_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -523,6 +850,11 @@
 			trip = <&leap_gpuss2_passive>;
 			cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_gpuss2_passive_deep>;
+			cooling-device = <&gpu 10 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -531,7 +863,13 @@
 
 	trips {
 		leap_gpuss3_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_gpuss3_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -542,6 +880,11 @@
 			trip = <&leap_gpuss3_passive>;
 			cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_gpuss3_passive_deep>;
+			cooling-device = <&gpu 10 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -550,7 +893,13 @@
 
 	trips {
 		leap_gpuss4_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_gpuss4_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -561,6 +910,11 @@
 			trip = <&leap_gpuss4_passive>;
 			cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_gpuss4_passive_deep>;
+			cooling-device = <&gpu 10 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -569,7 +923,13 @@
 
 	trips {
 		leap_gpuss5_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_gpuss5_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -580,6 +940,11 @@
 			trip = <&leap_gpuss5_passive>;
 			cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_gpuss5_passive_deep>;
+			cooling-device = <&gpu 10 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -588,7 +953,13 @@
 
 	trips {
 		leap_gpuss6_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_gpuss6_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -599,6 +970,11 @@
 			trip = <&leap_gpuss6_passive>;
 			cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
 		};
+
+		map1 {
+			trip = <&leap_gpuss6_passive_deep>;
+			cooling-device = <&gpu 10 THERMAL_NO_LIMIT>;
+		};
 	};
 };
 
@@ -607,7 +983,13 @@
 
 	trips {
 		leap_gpuss7_passive: trip-passive {
-			temperature = <85000>;
+			temperature = <70000>;
+			hysteresis = <5000>;
+			type = "passive";
+		};
+
+		leap_gpuss7_passive_deep: trip-passive-deep {
+			temperature = <90000>;
 			hysteresis = <5000>;
 			type = "passive";
 		};
@@ -617,6 +999,11 @@
 		map0 {
 			trip = <&leap_gpuss7_passive>;
 			cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
+		};
+
+		map1 {
+			trip = <&leap_gpuss7_passive_deep>;
+			cooling-device = <&gpu 10 THERMAL_NO_LIMIT>;
 		};
 	};
 };
