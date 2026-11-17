@@ -58,6 +58,15 @@
 			 * this, clk_disable_unused would gate it at late init.
 			 */
 			clocks = <&gcc GCC_DISP_HF_AXI_CLK>;
+			/*
+			 * The display engine and its clocks run from MMCX. The
+			 * bootloader's MDP rate is not known, so hold the level
+			 * that covers the top of the MDP OPP table (575 MHz),
+			 * for when rpmhpd stops clamping every rail to its
+			 * highest level at sync_state.
+			 */
+			power-domains = <&rpmhpd RPMHPD_MMCX>;
+			required-opps = <&rpmhpd_opp_nom_l1>;
 
 			width = <1224>;
 			height = <2992>;
