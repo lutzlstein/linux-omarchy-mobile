@@ -449,6 +449,16 @@
 };
 
 /*
+ * dispcc is blacklisted (loading it blanks the bootloader-driven panel),
+ * so it never binds, and as an MMCX consumer it holds back rpmhpd's
+ * sync_state: every rail stays at its highest level. The splash holds its
+ * own MMCX vote (splash_fb) instead.
+ */
+&dispcc {
+	status = "disabled";
+};
+
+/*
  * Adreno 830. The zap shader is Motorola-signed and comes from this phone's
  * own vendor partition; the display subsystem stays disabled (see splash_fb),
  * so msm needs separate_gpu_kms=1 to bind the GPU on its own.
