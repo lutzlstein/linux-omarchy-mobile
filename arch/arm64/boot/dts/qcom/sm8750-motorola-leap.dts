@@ -594,6 +594,14 @@
 	phys = <&usb_hsphy>;
 	phy-names = "usb2-phy";
 
+	/*
+	 * No SS PHY is used, so take the PIPE clock from UTMI. Otherwise
+	 * the core depends on the USB3 PHY's pipe clock, which only the
+	 * bootloader left running: without clk_ignore_unused it is gated
+	 * and the controller's soft reset times out.
+	 */
+	qcom,select-utmi-as-pipe-clk;
+
 	/delete-property/ usb-role-switch;
 
 	status = "okay";
