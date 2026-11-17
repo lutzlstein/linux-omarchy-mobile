@@ -51,6 +51,13 @@
 			iommus = <&apps_smmu 0x800 0x2>;
 			memory-region = <&cont_splash_mem>;
 			panel = <&inner_panel>;
+			/*
+			 * The display engine keeps scanning this buffer out
+			 * through the HF AXI branch. Nothing else claims it
+			 * while the display subsystem is disabled, so without
+			 * this, clk_disable_unused would gate it at late init.
+			 */
+			clocks = <&gcc GCC_DISP_HF_AXI_CLK>;
 
 			width = <1224>;
 			height = <2992>;
