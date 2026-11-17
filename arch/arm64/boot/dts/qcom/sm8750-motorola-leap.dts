@@ -430,6 +430,16 @@
 };
 
 /*
+ * No QCE driver is built, so nothing ever binds this node. As an
+ * interconnect consumer it then holds back the interconnect providers'
+ * sync_state, and they keep every bandwidth vote at its maximum: DDR never
+ * leaves its top frequency and the SoC never sleeps.
+ */
+&crypto {
+	status = "disabled";
+};
+
+/*
  * Adreno 830. The zap shader is Motorola-signed and comes from this phone's
  * own vendor partition; the display subsystem stays disabled (see splash_fb),
  * so msm needs separate_gpu_kms=1 to bind the GPU on its own.
