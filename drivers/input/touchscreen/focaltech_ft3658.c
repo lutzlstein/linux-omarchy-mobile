@@ -70,7 +70,41 @@
 #define FT3658_READY_MS		20
 #define FT3658_CS_HIGH_US	150
 
+/*
+ * chip_id 0: the chip is not known yet and any answer other than 0x00 or
+ * 0xff is taken, with the ID logged (the leap cover controller is a
+ * FocalTech part whose ID the stock tree doesn't name).
+ */
+struct ft3658_variant {
+	u8 chip_id;
+	const char *name;
+	/* where the first point starts in the report, and the size of one */
+	unsigned int point_pos;
+	unsigned int point_len;
+};
+
+static const struct ft3658_variant ft3658_ft3658 = {
+	.chip_id = FT3658_CHIP_ID,
+	.name = "FocalTech FT3658",
+	.point_pos = 2,
+	.point_len = FT3658_POINT_LEN,
+};
+
+/*
+ * Chip ID 0x55. Its points are 8 bytes from offset 4 (the same first six
+ * bytes as the FT3658's, then a second area byte and a constant 0x21), in
+ * display pixels. It needs a falling-edge interrupt (see the binding): with
+ * a level-low one the line stayed low and one report was read in a loop.
+ */
+static const struct ft3658_variant ft3658_leap_cover = {
+	.name = "FocalTech cover touchscreen",
+	.point_pos = 4,
+	.point_len = 8,
+};
+
 struct ft3658 {
+	const struct ft3658_variant *variant;
+	u8 chip_id;
 	struct spi_device *spi;
 	struct input_dev *input;
 	struct gpio_desc *reset_gpio;
@@ -168,8 +202,11 @@ static int ft3658_wait_ready(struct ft3658 *ts)
 
 	for (i = 0; i < FT3658_READY_TRIES; i++) {
 		ret = ft3658_read_reg(ts, FT3658_REG_CHIP_ID, &id);
-		if (!ret && id == FT3658_CHIP_ID)
+		if (!ret && (ts->variant->chip_id ? id == ts->variant->chip_id :
+			     id != 0x00 && id != 0xff)) {
+			ts->chip_id = id;
 			return 0;
+		}
 		msleep(FT3658_READY_MS);
 	}
 
@@ -199,7 +236,10 @@ static irqreturn_t ft3658_irq(int irq, void *dev_id)
 	for (i = 0; i < FT3658_MAX_TOUCHES; i++) {
 		unsigned int event, id, x, y;
 
-		p = &ts->report[2 + i * FT3658_POINT_LEN];
+		if (ts->variant->point_pos + (i + 1) * ts->variant->point_len >
+		    FT3658_REPORT_LEN)
+			break;
+		p = &ts->report[ts->variant->point_pos + i * ts->variant->point_len];
 		id = p[2] >> 4;
 		if (id >= FT3658_MAX_TOUCHES)
 			break;
@@ -234,6 +274,9 @@ static int ft3658_probe(struct spi_device *spi)
 	if (!ts)
 		return -ENOMEM;
 	ts->spi = spi;
+	ts->variant = spi_get_device_match_data(spi);
+	if (!ts->variant)
+		return -ENODEV;
 	spi_set_drvdata(spi, ts);
 
 	spi->mode = SPI_MODE_0;
@@ -268,13 +311,13 @@ static int ft3658_probe(struct spi_device *spi)
 	if (ret)
 		return ret;
 	ft3658_read_reg(ts, FT3658_REG_FW_VER, &fw);
-	dev_info(dev, "FT3658, chip id 0x%02x, firmware 0x%02x\n",
-		 FT3658_CHIP_ID, fw);
+	dev_info(dev, "%s, chip id 0x%02x, firmware 0x%02x\n",
+		 ts->variant->name, ts->chip_id, fw);
 
 	ts->input = devm_input_allocate_device(dev);
 	if (!ts->input)
 		return -ENOMEM;
-	ts->input->name = "FocalTech FT3658";
+	ts->input->name = ts->variant->name;
 	ts->input->id.bustype = BUS_SPI;
 
 	input_set_capability(ts->input, EV_ABS, ABS_MT_POSITION_X);
@@ -299,13 +342,15 @@ static int ft3658_probe(struct spi_device *spi)
 }
 
 static const struct of_device_id ft3658_of_match[] = {
-	{ .compatible = "focaltech,ft3658" },
+	{ .compatible = "focaltech,ft3658", .data = &ft3658_ft3658 },
+	{ .compatible = "motorola,leap-cover-touch", .data = &ft3658_leap_cover },
 	{ }
 };
 MODULE_DEVICE_TABLE(of, ft3658_of_match);
 
 static const struct spi_device_id ft3658_spi_ids[] = {
-	{ "ft3658" },
+	{ "ft3658", (kernel_ulong_t)&ft3658_ft3658 },
+	{ "leap-cover-touch", (kernel_ulong_t)&ft3658_leap_cover },
 	{ }
 };
 MODULE_DEVICE_TABLE(spi, ft3658_spi_ids);
