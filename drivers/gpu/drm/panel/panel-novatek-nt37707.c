@@ -216,7 +216,8 @@ static void nt37707_inner_on(struct mipi_dsi_multi_context *dsi_ctx)
 	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0x90, 0x03);
 	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0x6f, 0x01);
 	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0x90, 0x43);
-	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0x91, 0xab, 0x28, 0x00, 0x10,
+	/* DSC: 8 bpc (0x89; stock 0xab is 10 bpc), see the probe */
+	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0x91, 0x89, 0x28, 0x00, 0x10,
 				     0xc2, 0x00, 0x02, 0x32, 0x01, 0x9c, 0x00,
 				     0x08, 0x06, 0x67, 0x05, 0x9c, 0x10, 0xf0);
 	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xf0, 0x55, 0xaa, 0x52, 0x08, 0x01);
@@ -318,7 +319,8 @@ static void nt37707_cover_on(struct mipi_dsi_multi_context *dsi_ctx)
 	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0x90, 0x03);
 	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0x6f, 0x01);
 	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0x90, 0x43);
-	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0x91, 0xab, 0x28, 0x00, 0x0c,
+	/* DSC: 8 bpc (0x89; stock 0xab is 10 bpc), see the probe */
+	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0x91, 0x89, 0x28, 0x00, 0x0c,
 				     0xc2, 0x00, 0x02, 0x0e, 0x01, 0x1f, 0x00,
 				     0x07, 0x08, 0xbb, 0x08, 0x7a, 0x10, 0xf0);
 	mipi_dsi_dcs_write_seq_multi(dsi_ctx, 0xf0, 0x55, 0xaa, 0x52, 0x08, 0x01);
@@ -490,7 +492,12 @@ static int nt37707_probe(struct mipi_dsi_device *dsi)
 	ctx->dsc.slice_width = ctx->desc->slice_width;
 	ctx->dsc.slice_height = ctx->desc->slice_height;
 	ctx->dsc.slice_count = ctx->desc->mode->hdisplay / ctx->desc->slice_width;
-	ctx->dsc.bits_per_component = 10;
+	/*
+	 * Stock runs these panels at 10 bpc, but with 10 bpc the SM8750's DSC
+	 * path gave a noise picture here; at 8 bpc (the panel's own DSC
+	 * register set to match) both panels show a clean picture.
+	 */
+	ctx->dsc.bits_per_component = 8;
 	ctx->dsc.bits_per_pixel = 8 << 4; /* 4 fractional bits */
 	ctx->dsc.block_pred_enable = true;
 
