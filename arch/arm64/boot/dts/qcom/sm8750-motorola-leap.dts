@@ -588,7 +588,7 @@
 
 	status = "okay";
 
-	panel@0 {
+	cover_panel: panel@0 {
 		compatible = "motorola,leap-nt37707-cover";
 		reg = <0>;
 
@@ -747,6 +747,9 @@
 
 		touchscreen-size-x = <1080>;
 		touchscreen-size-y = <1272>;
+
+		/* Reset after every cover-panel power-on, as the vendor driver does */
+		panel = <&cover_panel>;
 
 		pinctrl-0 = <&cover_ts_active>;
 		pinctrl-names = "default";
