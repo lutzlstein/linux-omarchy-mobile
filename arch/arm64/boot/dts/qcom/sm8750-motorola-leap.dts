@@ -282,6 +282,22 @@
 		};
 
 		/* Touch analog rail (stock goodix,avdd-name pm_humu_l14): 2.96-3.008 V here */
+		/* Cover touch IOVCC (stock pm_humu_l8, 1.8-3.008 V) */
+		vreg_l8b_1p8: ldo8 {
+			regulator-name = "vreg_l8b_1p8";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		/* Cover touch VDD (stock pm_humu_l9, 2.96-3.008 V) */
+		vreg_l9b_2p96: ldo9 {
+			regulator-name = "vreg_l9b_2p96";
+			regulator-min-microvolt = <2960000>;
+			regulator-max-microvolt = <3008000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
 		/* Cover panel VDDIO (stock pm_humu_l10) */
 		vreg_l10b_1p8: ldo10 {
 			regulator-name = "vreg_l10b_1p8";
@@ -666,6 +682,14 @@
 	status = "okay";
 };
 
+&gpi_dma2 {
+	status = "okay";
+};
+
+&qupv3_2 {
+	status = "okay";
+};
+
 /*
  * Inner-screen touch: Goodix GT9916P on SPI4 (stock goodix-berlin@0), reset
  * on tlmm 161, interrupt on tlmm 162. The chip reports 16 units per pixel
@@ -697,6 +721,34 @@
 		touchscreen-size-y = <47872>;
 
 		pinctrl-0 = <&ts_active>;
+		pinctrl-names = "default";
+	};
+};
+
+/*
+ * Cover-screen touch: a FocalTech controller on SPI15 (stock focaltech@0,
+ * focaltech,fts), reset on tlmm 14, interrupt on tlmm 108, display area
+ * 1080 x 1272.
+ */
+&spi15 {
+	status = "okay";
+
+	touchscreen@0 {
+		compatible = "motorola,leap-cover-touch";
+		reg = <0>;
+		spi-max-frequency = <15000000>;
+
+		/* Stock: falling edge; level-low left the line low and stormed */
+		interrupts-extended = <&tlmm 108 IRQ_TYPE_EDGE_FALLING>;
+		reset-gpios = <&tlmm 14 GPIO_ACTIVE_LOW>;
+
+		vdd-supply = <&vreg_l8b_1p8>;
+		avdd-supply = <&vreg_l9b_2p96>;
+
+		touchscreen-size-x = <1080>;
+		touchscreen-size-y = <1272>;
+
+		pinctrl-0 = <&cover_ts_active>;
 		pinctrl-names = "default";
 	};
 };
@@ -754,6 +806,13 @@
 		function = "mdp_vsync";
 		drive-strength = <2>;
 		bias-pull-down;
+	};
+
+	cover_ts_active: cover-ts-active-state {
+		pins = "gpio14", "gpio108";
+		function = "gpio";
+		drive-strength = <8>;
+		bias-pull-up;
 	};
 
 	ts_active: ts-active-state {
