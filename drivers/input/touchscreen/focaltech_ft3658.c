@@ -38,6 +38,9 @@
 #include <linux/interrupt.h>
 #include <linux/module.h>
 #include <linux/regulator/consumer.h>
+#include <linux/workqueue.h>
+
+#include <drm/drm_panel.h>
 #include <linux/spi/spi.h>
 #include <linux/unaligned.h>
 
@@ -111,6 +114,14 @@ struct ft3658 {
 	struct regulator *vdd;
 	struct regulator *avdd;
 	struct touchscreen_properties prop;
+	/*
+	 * With a "panel" link the controller follows that panel: it is held
+	 * in reset while the panel is off and reset again after the panel
+	 * comes back, as the vendor driver does from its panel notifier.
+	 */
+	struct drm_panel_follower panel_follower;
+	struct work_struct resume_work;
+	bool irq_on;
 	u8 tx[FT3658_BUF_LEN];
 	u8 rx[FT3658_BUF_LEN];
 	u8 report[FT3658_REPORT_LEN];
@@ -263,6 +274,70 @@ static irqreturn_t ft3658_irq(int irq, void *dev_id)
 	return IRQ_HANDLED;
 }
 
+static void ft3658_release_touches(struct ft3658 *ts)
+{
+	unsigned int i;
+
+	for (i = 0; i < FT3658_MAX_TOUCHES; i++) {
+		input_mt_slot(ts->input, i);
+		input_mt_report_slot_inactive(ts->input);
+	}
+	input_mt_sync_frame(ts->input);
+	input_sync(ts->input);
+}
+
+static void ft3658_resume_work(struct work_struct *work)
+{
+	struct ft3658 *ts = container_of(work, struct ft3658, resume_work);
+
+	gpiod_set_value_cansleep(ts->reset_gpio, 1);
+	usleep_range(2000, 3000);
+	gpiod_set_value_cansleep(ts->reset_gpio, 0);
+	msleep(FT3658_BOOT_MS);
+
+	if (ft3658_wait_ready(ts))
+		return;
+
+	if (!ts->irq_on) {
+		enable_irq(ts->spi->irq);
+		ts->irq_on = true;
+	}
+}
+
+static int ft3658_panel_prepared(struct drm_panel_follower *follower)
+{
+	struct ft3658 *ts = container_of(follower, struct ft3658, panel_follower);
+
+	schedule_work(&ts->resume_work);
+	return 0;
+}
+
+static int ft3658_panel_unpreparing(struct drm_panel_follower *follower)
+{
+	struct ft3658 *ts = container_of(follower, struct ft3658, panel_follower);
+
+	cancel_work_sync(&ts->resume_work);
+	if (ts->irq_on) {
+		disable_irq(ts->spi->irq);
+		ts->irq_on = false;
+	}
+	ft3658_release_touches(ts);
+	gpiod_set_value_cansleep(ts->reset_gpio, 1);
+	return 0;
+}
+
+static const struct drm_panel_follower_funcs ft3658_panel_follower_funcs = {
+	.panel_prepared = ft3658_panel_prepared,
+	.panel_unpreparing = ft3658_panel_unpreparing,
+};
+
+static void ft3658_cancel_resume(void *data)
+{
+	struct ft3658 *ts = data;
+
+	cancel_work_sync(&ts->resume_work);
+}
+
 static int ft3658_probe(struct spi_device *spi)
 {
 	struct device *dev = &spi->dev;
@@ -337,8 +412,25 @@ static int ft3658_probe(struct spi_device *spi)
 					IRQF_ONESHOT, "ft3658", ts);
 	if (ret)
 		return dev_err_probe(dev, ret, "cannot request the interrupt\n");
+	ts->irq_on = true;
 
-	return input_register_device(ts->input);
+	ret = input_register_device(ts->input);
+	if (ret)
+		return ret;
+
+	if (drm_is_panel_follower(dev)) {
+		INIT_WORK(&ts->resume_work, ft3658_resume_work);
+		ret = devm_add_action_or_reset(dev, ft3658_cancel_resume, ts);
+		if (ret)
+			return ret;
+
+		ts->panel_follower.funcs = &ft3658_panel_follower_funcs;
+		ret = devm_drm_panel_add_follower(dev, &ts->panel_follower);
+		if (ret)
+			return dev_err_probe(dev, ret, "cannot follow the panel\n");
+	}
+
+	return 0;
 }
 
 static const struct of_device_id ft3658_of_match[] = {
