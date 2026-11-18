@@ -747,6 +747,9 @@
 
 		touchscreen-size-x = <1080>;
 		touchscreen-size-y = <1272>;
+		/* The controller's origin is the opposite corner of the panel's */
+		touchscreen-inverted-x;
+		touchscreen-inverted-y;
 
 		/* Reset after every cover-panel power-on, as the vendor driver does */
 		panel = <&cover_panel>;
