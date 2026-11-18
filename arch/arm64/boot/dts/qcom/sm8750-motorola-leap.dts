@@ -37,6 +37,59 @@
 		#address-cells = <2>;
 		#size-cells = <2>;
 		ranges;
+
+		/*
+		 * Inner panel, as the bootloader leaves it (primary-display),
+		 * until msm takes over and removes this framebuffer. It carries
+		 * the display's SMMU stream with an identity map, the AXI clock
+		 * and an MMCX vote, so the bootloader's scanout keeps working
+		 * from the SMMU's probe until then: msm is a module and binds
+		 * much later, and with no identity map on the stream from early
+		 * boot the kernel never reached userspace (2026-11-17).
+		 */
+		splash_fb: framebuffer@fc800000 {
+			compatible = "simple-framebuffer";
+			reg = <0x0 0xfc800000 0x0 0xe00000>;
+			iommus = <&apps_smmu 0x800 0x2>;
+			memory-region = <&cont_splash_mem>;
+			panel = <&inner_panel>;
+			/*
+			 * The display engine keeps scanning this buffer out
+			 * through the HF AXI branch. Nothing else claims it
+			 * while the display subsystem is disabled, so without
+			 * this, clk_disable_unused would gate it at late init.
+			 */
+			clocks = <&gcc GCC_DISP_HF_AXI_CLK>;
+			/*
+			 * The display engine and its clocks run from MMCX. The
+			 * bootloader's MDP rate is not known, so hold the level
+			 * that covers the top of the MDP OPP table (575 MHz),
+			 * for when rpmhpd stops clamping every rail to its
+			 * highest level at sync_state.
+			 */
+			power-domains = <&rpmhpd RPMHPD_MMCX>;
+			required-opps = <&rpmhpd_opp_nom_l1>;
+
+			width = <1224>;
+			height = <2992>;
+			stride = <4896>;
+			format = "a8r8g8b8";
+
+			/*
+			 * Only the size: without it simpledrm assumes 96 dpi
+			 * (323 x 791 mm) and the on-screen keyboard, which
+			 * sizes itself in millimetres, comes out tiny. Stock:
+			 * qcom,mdss-pan-physical-{width,height}-dimension =
+			 * 67, 164. The node sits inside the framebuffer node
+			 * on purpose: as a node of its own fw_devlink made it
+			 * a supplier that never probes, and the framebuffer
+			 * waited for it forever.
+			 */
+			inner_panel: panel {
+				width-mm = <67>;
+				height-mm = <164>;
+			};
+		};
 	};
 
 	clocks {
@@ -192,13 +245,15 @@
 
 	/*
 	 * The bootloader's splash, still being scanned out when the kernel
-	 * starts: identity-mapped for MDSS so the display engine doesn't fault
-	 * before the DPU takes it over.
+	 * starts: identity-mapped for the framebuffer from early boot and for
+	 * MDSS, so the display engine doesn't fault before the DPU takes it
+	 * over.
 	 */
 	cont_splash_mem: splash@fc800000 {
 		reg = <0x0 0xfc800000 0x0 0x2b00000>;
 		no-map;
-		iommu-addresses = <&mdss 0x0 0xfc800000 0x0 0x2b00000>;
+		iommu-addresses = <&splash_fb 0x0 0xfc800000 0x0 0x2b00000>,
+				  <&mdss 0x0 0xfc800000 0x0 0x2b00000>;
 	};
 };
 
@@ -235,11 +290,16 @@
 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
 		};
 
-		/* Both panels' VDD (stock pm_humu_l11): 1.25 V here, 1.0 V on the MTP */
+		/*
+		 * Both panels' VDD (stock pm_humu_l11: 1.25 V; 1.0 V on the MTP).
+		 * This LDO steps in 8 mV from 320 mV, so 1.25 V itself is not a
+		 * setting: a fixed 1.25 V failed the whole PMIC B regulator device
+		 * (UFS, USB, touch and PCIe never probed). Use the next step up.
+		 */
 		vreg_l11b_1p25: ldo11 {
 			regulator-name = "vreg_l11b_1p25";
-			regulator-min-microvolt = <1250000>;
-			regulator-max-microvolt = <1250000>;
+			regulator-min-microvolt = <1256000>;
+			regulator-max-microvolt = <1256000>;
 			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
 		};
 
