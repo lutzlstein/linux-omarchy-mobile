@@ -149,7 +149,6 @@
 			     "qcom,pmic-glink";
 		#address-cells = <1>;
 		#size-cells = <0>;
-		orientation-gpios = <&tlmm 61 GPIO_ACTIVE_HIGH>; // qrd value
 
 		connector@0 {
 			compatible = "usb-c-connector";
