@@ -1452,13 +1452,13 @@
 	status = "okay";
 };
 
-// Disabled for now until upstream DP merged
 &mdss_dp0 {
-	status = "disabled";
+	status = "okay";
 };
 
 &mdss_dp0_out {
 	data-lanes = <0 1>;
+	link-frequencies = /bits/ 64 <1620000000 2700000000 5400000000 8100000000>;
 };
 
 &mdss_dsi0 {
