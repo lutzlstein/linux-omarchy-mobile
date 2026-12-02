@@ -664,6 +664,13 @@
 	status = "okay";
 };
 
+&pmih0108_haptics {
+	qcom,vmax-microvolt = <1900000>;
+	qcom,lra-period-us = <5710>;
+
+	status = "okay";
+};
+
 &pon_pwrkey {
 	status = "okay";
 };
